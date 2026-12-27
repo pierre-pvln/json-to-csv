@@ -57,6 +57,10 @@ IF EXIST "..\S3_files\json-to-csv\" (RMDIR /S /Q "..\S3_files\json-to-csv\")
 
 ECHO [INFO ] Clean up S3 ...
 %AWS_cli% %CLI_Options_JSON% s3 rm s3://iph-code-repository/json-to-csv/ --recursive
+IF ERRORLEVEL 1 (
+    SET ERROR_MESSAGE=AWS-commando is mislukt
+    GOTO ERROR_EXIT
+)
 
 IF NOT EXIST "..\S3_files\" (MKDIR "..\S3_files\")
 CD "..\S3_files\"
@@ -68,7 +72,10 @@ ECHO [INFO ] Copy files to S3 bucket ...
 :: copy files to s3 bucket
 ::%AWS_cli% %CLI_Options_JSON% s3 cp ./json-to-csv s3://iph-code-repository/json-to-csv/ --exclude "*.git/*" --recursive --dryrun
 %AWS_cli% %CLI_Options_JSON% s3 cp ./json-to-csv s3://iph-code-repository/json-to-csv/ --exclude "*.git/*" --recursive
-
+IF ERRORLEVEL 1 (
+    SET ERROR_MESSAGE=AWS-commando is mislukt
+    GOTO ERROR_EXIT
+)
 GOTO CLEAN_EXIT
 
 :ERROR_EXIT
